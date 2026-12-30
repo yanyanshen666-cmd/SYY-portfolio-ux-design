@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>19 · 灯塔券商投研服务平台 · 项目概览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;background:#101216;height:100dvh;overflow:hidden}main{position:relative;width:min(100vw,177.77778dvh);aspect-ratio:16/9;overflow:hidden;container-type:inline-size;background:radial-gradient(ellipse at 32% 0,#334f97,transparent 45%),radial-gradient(ellipse at 68% 100%,#324e9b,transparent 40%),#1b1e21;isolation:isolate}
+#stage,#wall{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.tile{position:absolute;will-change:transform;transform-style:preserve-3d}
+.tile img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px;border:2px solid #ffffff72;box-shadow:0 3px 8px #050b222b;transition:transform .36s cubic-bezier(.2,.8,.2,1),box-shadow .4s,filter .35s;user-select:none}
+.tile.hot img{transform:translateZ(var(--lift));box-shadow:0 6px 12px #07183bae,0 0 0 1px #91bbff;filter:brightness(1.04)}
+#veil{position:absolute;inset:0;pointer-events:none}
+aside,header{position:absolute;pointer-events:none;font-family:Arial,"PingFang SC",sans-serif}
+aside{bottom:3.8%;left:4.84%;width:15.1%;height:11.85%;background:#3964e5a3;border:1px solid #ffffff87;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:.73cqw;padding-left:1.25cqw;display:flex;flex-direction:column;justify-content:center;color:white;font-weight:800;font-size:1.45cqw}
+b{font:italic 900 2.13cqw Arial;letter-spacing:.045em;transform:scaleX(1.1);transform-origin:left}sup{font-size:1cqw;vertical-align:top;margin-left:.2em}header{right:4%;top:3.1%;padding:.25cqw .65cqw;background:#ffffffdf;border-radius:2cqw;color:#17202b;font-size:1.05cqw}span{color:#3964e5}
+</style>
+<main aria-label="灯塔券商投研服务平台项目概览"><div id="stage"><div id="wall"></div></div><div id="veil"></div><aside><b>DISPLAY<sup>✦</sup></b>项目概览</aside><header>19 <span>→</span></header></main>
+<script>
+const sources=["images/0.jpg", "images/1.jpg", "images/2.jpg", "images/3.jpg", "images/4.jpg", "images/5.jpg", "images/6.jpg", "images/7.jpg"];
+const cfg={columns:5,tileWidth:200,tileHeight:132,gap:18,tilt:16,speed:42,direction:'up',parallax:.6,lift:64,fade:.6,dim:.55,overlayColor:'#0b0b0c'};
+const root=document.querySelector('main'),stage=document.querySelector('#stage'),wall=document.querySelector('#wall'),veil=document.querySelector('#veil'),tiles=[],step=cfg.tileHeight+cfg.gap;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+new ResizeObserver(()=>stage.style.transform='scale('+root.clientWidth/710+')').observe(root);
+
+root.style.setProperty('--lift',cfg.lift+'px');
+veil.style.background='linear-gradient(transparent 0%, transparent 100%),linear-gradient('+cfg.overlayColor+',transparent 24%,transparent 76%,'+cfg.overlayColor+'),radial-gradient(ellipse,transparent 46%,'+cfg.overlayColor+' 113%)';
+veil.style.opacity=cfg.fade*cfg.dim;
+let pointer=null,mx=0,my=0,x=0,y=0,hot=null,last=0,active=true;
+function hover(t){if(hot===t)return;hot?.classList.remove('hot');hot=t;hot?.classList.add('hot')}
+for(let col=0;col<cfg.columns;col++){
+ const offset=col-2;
+ for(let row=0;row<8;row++){
+ const el=document.createElement('div'),img=new Image();
+ el.className='tile';img.src=sources[(row+[5,0,1,4,3][col])%8];img.alt='';img.draggable=false;
+ el.append(img);wall.append(el);
+ el.style.width=cfg.tileWidth+'px';el.style.height=cfg.tileHeight+'px';
+ tiles.push({el,left:offset*(cfg.tileWidth+cfg.gap)-100,top:row*step-66,z:0,v:cfg.speed});
+ }}
+root.onpointermove=e=>{if(e.pointerType==='touch'||reduced.matches)return;pointer=[e.clientX,e.clientY];const r=root.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;hover(e.target.closest('.tile'))};
+root.onpointerleave=()=>{pointer=null;mx=my=0;hover(null)};
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ x+=(mx-x)*.085;y+=(my-y)*.085;
+ wall.style.transform='translate3d('+(-x*50*cfg.parallax)+'px,'+(-y*45*cfg.parallax)+'px,0) rotateZ('+cfg.tilt+'deg)';
+ for(const t of tiles){
+ if(!reduced.matches)t.top=(t.top-dt*t.v*(hot?.isConnected ? .38 : 1)+1200)%1200;
+ t.el.style.transform='translate3d('+t.left+'px,'+(t.top-600)+'px,'+t.z+'px)';
+ }
+ if(pointer){hover(document.elementFromPoint(...pointer)?.closest('.tile')||null)}
+ if(active&&!reduced.matches)raf=requestAnimationFrame(frame)
+}
+let raf;function start(){cancelAnimationFrame(raf);last=performance.now();frame(last)}
+let visible=false,blocked=false;
+function sync(){active=visible&&!blocked&&!document.hidden;if(active)start();else cancelAnimationFrame(raf)}
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(root);
+document.addEventListener('visibilitychange',sync);
+window.addEventListener('message',e=>{if(e.source===parent&&typeof e.data?.pauseWall==='boolean'){blocked=e.data.pauseWall;sync()}});
+root.addEventListener('click',()=>window.frameElement?.closest('dialog')?.close());
+reduced.onchange=start;start()
+</script></html>
